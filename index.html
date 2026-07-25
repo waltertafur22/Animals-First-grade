@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Animal Explorer Zoo! 🦁 Learn English Animals</title>
+<style>
+/* ============================================================
+   ANIMAL EXPLORER ZOO - Educational Game for Speak Language Center
+   Vanilla HTML/CSS/JS - No external dependencies
+   ============================================================ */
+:root{
+  --sky1:#7ec8f5; --sky2:#bce6ff; --sun:#ffd54a; --leaf1:#4caf50; --leaf2:#2e7d32;
+  --trunk:#8d5524; --pink:#ff6fa5; --purple:#9b59f7; --orange:#ff9a3c; --yellow:#ffd93d;
+  --red:#ff5e57; --blue:#3d9bfc; --green:#2ecc71; --dark:#2c3e50; --white:#fff;
+  --card:#ffffffee; --shadow:0 8px 20px rgba(0,0,0,.18);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;overflow-x:hidden;font-family:'Comic Sans MS','Segoe UI',system-ui,sans-serif;}
+body{
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,#d9f4c9 100%);
+  min-height:100vh; position:relative;
+}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;}
+h1,h2,h3,p{margin:0;}
+
+/* ---------- Animated background ---------- */
+#bgLayer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.sun{position:absolute;top:30px;right:40px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,#fff6c9,var(--sun));box-shadow:0 0 60px 20px rgba(255,213,74,.6);
+  animation:pulse 3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.cloud{position:absolute;background:#fff;border-radius:50px;opacity:.9;filter:drop-shadow(0 4px 4px rgba(0,0,0,.05));}
+.cloud:before,.cloud:after{content:'';position:absolute;background:#fff;border-radius:50%;}
+.mountain{position:absolute;bottom:120px;width:0;height:0;border-style:solid;opacity:.55;}
+.tree{position:absolute;bottom:60px;animation:sway 4s ease-in-out infinite;transform-origin:bottom center;}
+@keyframes sway{0%,100%{transform:rotate(-2deg);}50%{transform:rotate(2deg);}}
+.tree .trunk{width:14px;height:60px;background:var(--trunk);margin:0 auto;border-radius:3px;}
+.tree .leaves{width:70px;height:70px;background:var(--leaf1);border-radius:50%;margin:-45px auto 0;box-shadow:-20px 10px 0 -8px var(--leaf2),20px 10px 0 -8px var(--leaf2);}
+.ground{position:absolute;bottom:0;left:0;right:0;height:120px;background:linear-gradient(180deg,#8bd66b,#6cb84f);}
+.float-animal{position:absolute;font-size:2.2rem;animation:floaty 6s ease-in-out infinite;opacity:.85;}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-25px) rotate(8deg);}}
+.particle{position:absolute;border-radius:50%;opacity:.7;animation:rise linear infinite;}
+@keyframes rise{0%{transform:translateY(0) scale(1);opacity:.7;}100%{transform:translateY(-120vh) scale(.3);opacity:0;}}
+
+/* ---------- Layout ---------- */
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:14px 14px 60px;}
+header.top{
+  background:var(--card);border-radius:24px;box-shadow:var(--shadow);
+  padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:18px;
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .emoji{font-size:2.4rem;}
+.brand h1{font-size:1.4rem;color:var(--dark);}
+.brand span{display:block;font-size:.75rem;color:#666;font-weight:600;}
+.stats{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.stat-pill{
+  background:linear-gradient(135deg,#fff,#f2f2f2);border-radius:30px;padding:6px 14px;
+  display:flex;align-items:center;gap:6px;font-weight:700;font-size:.95rem;box-shadow:0 3px 8px rgba(0,0,0,.1);
+  color:var(--dark);
+}
+#soundBtn{
+  background:var(--purple);color:#fff;border-radius:50%;width:46px;height:46px;font-size:1.3rem;
+  box-shadow:0 4px 10px rgba(0,0,0,.2);transition:.15s;
+}
+#soundBtn:active{transform:scale(.9);}
+
+.progress-wrap{margin:10px 0 20px;background:var(--card);border-radius:20px;padding:12px 18px;box-shadow:var(--shadow);}
+.progress-bar-bg{background:#e0e0e0;border-radius:20px;height:22px;overflow:hidden;margin-top:6px;position:relative;}
+.progress-bar-fill{
+  height:100%;background:linear-gradient(90deg,var(--green),#8bf58b);border-radius:20px;
+  width:0%;transition:width .6s ease;display:flex;align-items:center;justify-content:flex-end;
+}
+.progress-label{font-weight:700;color:var(--dark);display:flex;justify-content:space-between;font-size:.9rem;}
+
+/* ---------- Nav tabs ---------- */
+nav.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;justify-content:center;}
+.tab-btn{
+  background:#fff;color:var(--dark);padding:12px 20px;border-radius:18px;font-weight:800;font-size:1rem;
+  box-shadow:0 5px 0 #d0d0d0,0 6px 12px rgba(0,0,0,.15);transition:.15s;
+}
+.tab-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #d0d0d0;}
+.tab-btn.active{background:linear-gradient(135deg,var(--orange),#ffb85c);color:#fff;box-shadow:0 5px 0 #d17b1a,0 6px 12px rgba(0,0,0,.2);}
+
+section.panel{display:none;animation:fadeIn .4s ease;}
+section.panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.card-box{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:20px;margin-bottom:20px;}
+.section-title{font-size:1.5rem;color:var(--dark);text-align:center;margin-bottom:14px;}
+.section-title .em{font-size:1.6rem;}
+.instructions{background:#fff8e1;border:3px dashed var(--yellow);border-radius:18px;padding:12px 16px;
+  font-size:1.05rem;color:#5a4400;margin-bottom:16px;text-align:center;font-weight:600;}
+
+/* ---------- Vocabulary cards ---------- */
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;}
+.vocab-card{
+  background:linear-gradient(160deg,#fff,#f4f9ff);border-radius:20px;padding:14px 10px;text-align:center;
+  box-shadow:0 6px 14px rgba(0,0,0,.12);cursor:pointer;transition:.2s;border:3px solid transparent;position:relative;
+  animation:popIn .5s ease backwards;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:scale(1);}}
+.vocab-card:hover{transform:translateY(-6px) scale(1.04);border-color:var(--yellow);}
+.vocab-card .vemoji{font-size:3.2rem;display:block;margin-bottom:6px;transition:.3s;}
+.vocab-card:active .vemoji{transform:scale(1.3) rotate(10deg);}
+.vocab-card .vname{font-weight:800;color:var(--dark);font-size:1.05rem;letter-spacing:.5px;}
+.vocab-card .vplay{
+  margin-top:6px;background:var(--blue);color:#fff;border-radius:50%;width:34px;height:34px;font-size:1rem;
+  box-shadow:0 3px 6px rgba(0,0,0,.2);
+}
+.vocab-card .vplay:active{transform:scale(.85);}
+.vocab-card.learned{border-color:var(--green);}
+.vocab-card.learned:after{content:'⭐';position:absolute;top:-6px;right:-6px;font-size:1.4rem;}
+
+/* ---------- Grammar box ---------- */
+.lets-example{
+  background:linear-gradient(135deg,#eaf7ff,#dff1ff);border-radius:18px;padding:14px 18px;margin:10px 0;
+  display:flex;align-items:center;gap:14px;font-size:1.15rem;font-weight:700;color:var(--dark);
+  box-shadow:0 4px 10px rgba(0,0,0,.08);
+}
+.lets-example .em{font-size:2rem;}
+.lets-highlight{color:var(--pink);font-weight:900;}
+
+/* ---------- Activities grid ---------- */
+.activities-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.act-card{
+  background:linear-gradient(160deg,#fff,#f4f9ff);border-radius:22px;padding:18px 14px;text-align:center;
+  box-shadow:0 6px 14px rgba(0,0,0,.14);position:relative;transition:.2s;
+}
+.act-card:hover{transform:translateY(-5px);}
+.act-card .aemoji{font-size:2.6rem;display:block;margin-bottom:6px;}
+.act-card h3{font-size:1.02rem;color:var(--dark);margin-bottom:8px;min-height:44px;}
+.act-card button.play-act{
+  background:linear-gradient(135deg,var(--green),#5fd97f);color:#fff;padding:10px 18px;border-radius:16px;
+  font-weight:800;box-shadow:0 4px 0 #279c46;
+}
+.act-card button.play-act:active{transform:translateY(3px);box-shadow:0 1px 0 #279c46;}
+.act-card.done{border:3px solid var(--yellow);}
+.act-card.done:after{content:'✅';position:absolute;top:8px;right:10px;font-size:1.3rem;}
+
+/* ---------- Game modal ---------- */
+#gameModal{
+  position:fixed;inset:0;background:rgba(20,30,45,.75);z-index:200;display:none;
+  align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;
+}
+#gameModal.open{display:flex;}
+.modal-inner{
+  background:linear-gradient(160deg,#fff,#f6faff);border-radius:26px;max-width:820px;width:100%;
+  padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.4);margin-top:20px;animation:popIn .3s ease;position:relative;
+}
+.modal-close{
+  position:absolute;top:14px;right:14px;background:var(--red);color:#fff;border-radius:50%;
+  width:38px;height:38px;font-size:1.1rem;box-shadow:0 3px 8px rgba(0,0,0,.3);z-index:5;
+}
+.modal-title{text-align:center;font-size:1.4rem;color:var(--dark);margin-bottom:6px;padding-right:40px;}
+.modal-sub{text-align:center;color:#666;font-weight:600;margin-bottom:14px;}
+.game-area{min-height:200px;}
+.big-btn{
+  background:linear-gradient(135deg,var(--blue),#5cb8ff);color:#fff;padding:12px 26px;border-radius:18px;
+  font-weight:800;font-size:1.05rem;box-shadow:0 5px 0 #1f7fcf;margin:6px;
+}
+.big-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #1f7fcf;}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px;}
+.choice-btn{
+  background:#fff;border:3px solid #dbe9ff;border-radius:18px;padding:16px 8px;font-weight:800;font-size:1.4rem;
+  box-shadow:0 4px 10px rgba(0,0,0,.08);transition:.15s;
+}
+.choice-btn:hover{border-color:var(--blue);transform:scale(1.03);}
+.choice-btn.correct{background:#d4f8d4;border-color:var(--green);animation:shake .4s;}
+.choice-btn.wrong{background:#ffd9d9;border-color:var(--red);}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.feedback-msg{text-align:center;font-weight:800;font-size:1.15rem;margin-top:12px;min-height:30px;}
+.feedback-msg.good{color:var(--green);}
+.feedback-msg.bad{color:var(--red);}
+.center{text-align:center;}
+input.text-input{
+  font-size:1.3rem;padding:10px 14px;border-radius:14px;border:3px solid #cfe3ff;text-align:center;
+  width:220px;font-weight:800;letter-spacing:2px;text-transform:lowercase;
+}
+.timer-bar-bg{background:#eee;border-radius:14px;height:14px;overflow:hidden;margin:10px 0;}
+.timer-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--orange));width:100%;transition:width .1s linear;}
+
+/* Memory game */
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:480px;margin:0 auto;}
+.mem-card{aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,var(--purple),#c39bff);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;box-shadow:0 4px 8px rgba(0,0,0,.2);
+  transition:.3s;cursor:pointer;user-select:none;}
+.mem-card.flipped,.mem-card.matched{background:#fff;color:#000;}
+.mem-card.matched{opacity:.5;background:#d4f8d4;}
+
+/* Word scramble letters */
+.letters-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0;}
+.letter-tile{
+  background:var(--orange);color:#fff;width:46px;height:46px;border-radius:10px;font-size:1.4rem;font-weight:900;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 6px rgba(0,0,0,.2);
+}
+.letter-tile.used{background:#ccc;opacity:.4;}
+.answer-slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0;min-height:50px;}
+.answer-slot{width:46px;height:46px;border-radius:10px;border:3px dashed #aaa;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:900;color:var(--dark);background:#fafafa;}
+
+/* Hangman */
+.hangman-word{display:flex;gap:8px;justify-content:center;font-size:1.8rem;font-weight:900;letter-spacing:4px;margin:16px 0;color:var(--dark);}
+.hangman-word span{border-bottom:4px solid var(--dark);min-width:26px;text-align:center;}
+.keyboard{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:500px;margin:0 auto;}
+.key-btn{background:#fff;border:2px solid #ccc;border-radius:8px;width:34px;height:38px;font-weight:800;}
+.key-btn:disabled{opacity:.3;}
+.key-btn.used-correct{background:#c8f5c8;border-color:var(--green);}
+.key-btn.used-wrong{background:#ffd0d0;border-color:var(--red);}
+.hangman-lives{text-align:center;font-size:1.8rem;letter-spacing:6px;margin-bottom:6px;}
+
+/* Word search grid */
+.ws-grid{display:grid;gap:3px;justify-content:center;margin:0 auto;user-select:none;}
+.ws-cell{width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#fff;
+  border:1px solid #ddd;font-weight:800;border-radius:5px;font-size:.95rem;}
+.ws-cell.selected{background:#ffe08a;}
+.ws-cell.found{background:#b8f5b8;}
+.ws-words-list{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+.ws-word-chip{background:#eef3ff;padding:4px 12px;border-radius:12px;font-weight:700;font-size:.85rem;}
+.ws-word-chip.found{background:#c8f5c8;text-decoration:line-through;}
+
+/* Crossword */
+.cw-grid{display:grid;gap:2px;justify-content:center;margin:14px auto;}
+.cw-cell{width:34px;height:34px;position:relative;}
+.cw-cell.block{background:transparent;}
+.cw-cell input{width:100%;height:100%;text-align:center;font-weight:900;font-size:1.1rem;border:2px solid #99b8e8;border-radius:4px;text-transform:lowercase;}
+.cw-cell .num{position:absolute;top:0;left:2px;font-size:.55rem;color:#888;}
+.cw-clues{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:.9rem;}
+.cw-clues div{max-width:260px;}
+
+/* Story */
+.story-box{background:#fff8e6;border-radius:18px;padding:18px;text-align:center;}
+.story-emoji{font-size:4rem;margin-bottom:10px;}
+.story-text{font-size:1.15rem;font-weight:700;color:var(--dark);margin-bottom:14px;}
+.story-choices{display:flex;flex-direction:column;gap:10px;align-items:center;}
+.story-choices button{width:90%;max-width:400px;}
+
+/* Wheel */
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;}
+#wheelCanvas{max-width:280px;}
+.wheel-pointer{font-size:2rem;margin-bottom:-10px;}
+
+/* Puzzle */
+.puzzle-grid{display:grid;grid-template-columns:repeat(3,90px);gap:3px;margin:0 auto;justify-content:center;}
+.puzzle-piece{width:90px;height:90px;background:linear-gradient(135deg,#fff,#eef4ff);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer;}
+.puzzle-piece.empty{background:transparent;box-shadow:none;}
+
+/* Catch game */
+#catchArea{position:relative;height:340px;background:linear-gradient(180deg,#cdeeff,#e8fff0);border-radius:18px;overflow:hidden;}
+.falling-item{position:absolute;font-size:2.2rem;cursor:pointer;top:-40px;transition:none;}
+.basket{position:absolute;bottom:6px;font-size:2.4rem;left:50%;transform:translateX(-50%);}
+
+/* Race */
+.race-track{position:relative;height:60px;background:#e8f5d8;border-radius:12px;margin:10px 0;overflow:hidden;border:2px solid #cde3b0;}
+.race-runner{position:absolute;top:8px;left:4px;font-size:2rem;transition:left .5s ease;}
+.race-finish{position:absolute;right:6px;top:0;bottom:0;display:flex;align-items:center;font-size:1.6rem;}
+
+/* Certificate */
+.cert-box{
+  background:linear-gradient(160deg,#fffdf3,#fff6d8);border:6px double #d4a300;border-radius:20px;
+  padding:30px;text-align:center;position:relative;overflow:hidden;
+}
+.cert-box h2{font-size:1.8rem;color:#8a6d00;margin-bottom:6px;}
+.cert-name{font-size:2rem;font-weight:900;color:var(--dark);margin:14px 0;border-bottom:3px solid #d4a300;display:inline-block;padding-bottom:6px;}
+.cert-stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:16px;}
+.cert-stat{background:#fff;padding:10px 18px;border-radius:14px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.1);}
+
+/* Confetti */
+.confetti-piece{position:fixed;width:10px;height:16px;top:-20px;z-index:500;pointer-events:none;animation:confetti-fall linear forwards;}
+@keyframes confetti-fall{to{transform:translateY(110vh) rotate(720deg);opacity:.3;}}
+
+/* Toast */
+#toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);z-index:900;
+  background:var(--dark);color:#fff;padding:12px 24px;border-radius:20px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.3);
+  transition:transform .35s ease;font-size:1rem;
+}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+footer{text-align:center;color:#4a4a4a;font-size:.85rem;padding:14px;position:relative;z-index:1;}
+
+@media (max-width:520px){
+  .brand h1{font-size:1.1rem;}
+  .stat-pill{font-size:.8rem;padding:5px 10px;}
+  .section-title{font-size:1.2rem;}
+  .vocab-card .vemoji{font-size:2.6rem;}
+  .memory-grid{grid-template-columns:repeat(3,1fr);}
+  .puzzle-grid{grid-template-columns:repeat(3,72px);}
+  .puzzle-piece{width:72px;height:72px;font-size:1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="bgLayer"></div>
+<div id="confettiLayer"></div>
+<div id="toast"></div>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="emoji">🦁</span>
+      <div>
+        <h1>Animal Explorer Zoo!</h1>
+        <span>Speak Language Center · Let's Learn Animals in English!</span>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-pill">⭐ <span id="starCount">0</span></div>
+      <div class="stat-pill">🪙 <span id="coinCount">0</span></div>
+      <div class="stat-pill">🏆 <span id="pointCount">0</span> pts</div>
+      <div class="stat-pill">📈 Level <span id="levelCount">1</span></div>
+      <button id="soundBtn" title="Music on/off">🔊</button>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-label"><span>🎯 Your Progress</span><span id="progressText">0 / 20 activities</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBarFill"></div></div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="vocab">🐘 Animals</button>
+    <button class="tab-btn" data-tab="grammar">💬 Let's...</button>
+    <button class="tab-btn" data-tab="activities">🎮 Games</button>
+    <button class="tab-btn" data-tab="certificate">🏅 My Diploma</button>
+  </nav>
+
+  <!-- ============ VOCABULARY PANEL ============ -->
+  <section class="panel active" id="panel-vocab">
+    <div class="card-box">
+      <h2 class="section-title"><span class="em">🐾</span> Meet the Animals! <span class="em">🐾</span></h2>
+      <p class="instructions">👉 Tap a card to hear the animal name! Click many times to become an Animal Expert! 🌟</p>
+      <div class="vocab-grid" id="vocabGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ GRAMMAR PANEL ============ -->
+  <section class="panel" id="panel-grammar">
+    <div class="card-box">
+      <h2 class="section-title"><span class="em">💬</span> Let's + Verb! <span class="em">💬</span></h2>
+      <p class="instructions">We use <b>"Let's"</b> to invite a friend to do something together! Let's = Let us 🤝</p>
+      <div id="letsExamples"></div>
+      <div class="center" style="margin-top:14px;">
+        <button class="big-btn" onclick="speak('Lets go to the zoo!')">🔊 Listen to an example</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVITIES PANEL ============ -->
+  <section class="panel" id="panel-activities">
+    <div class="card-box">
+      <h2 class="section-title"><span class="em">🎮</span> Choose a Game! <span class="em">🎮</span></h2>
+      <p class="instructions">Complete games to earn stars ⭐, coins 🪙 and unlock your Diploma! 🏅</p>
+      <div class="activities-grid" id="activitiesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ CERTIFICATE PANEL ============ -->
+  <section class="panel" id="panel-certificate">
+    <div class="card-box">
+      <h2 class="section-title"><span class="em">🏅</span> Your Diploma <span class="em">🏅</span></h2>
+      <div class="center" style="margin-bottom:14px;">
+        <input type="text" id="studentNameInput" class="text-input" placeholder="your name" style="text-transform:none;width:260px;">
+        <button class="big-btn" onclick="renderCertificate()">✏️ Update Name</button>
+      </div>
+      <div class="cert-box" id="certBox"></div>
+      <div class="center" style="margin-top:16px;">
+        <button class="big-btn" onclick="downloadCertificate()">⬇️ Download Diploma</button>
+        <button class="big-btn" onclick="resetProgress()" style="background:linear-gradient(135deg,#ff8a8a,#ff5e57);box-shadow:0 5px 0 #c33;">🔄 Play Again</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>Made with 💚 for Speak Language Center · Animal Explorer Zoo</footer>
+
+<!-- ============ GAME MODAL ============ -->
+<div id="gameModal">
+  <div class="modal-inner">
+    <button class="modal-close" onclick="closeGame()">✖</button>
+    <h2 class="modal-title" id="gameTitle">Game</h2>
+    <p class="modal-sub" id="gameSub"></p>
+    <div class="game-area" id="gameArea"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ANIMAL EXPLORER ZOO - Main Application Script
+   ============================================================ */
+
+// ---------- DATA ----------
+const ANIMALS = [
+  {n:'elephant', e:'🐘'}, {n:'lion', e:'🦁'}, {n:'giraffe', e:'🦒'}, {n:'rhino', e:'🦏'},
+  {n:'zebra', e:'🦓'}, {n:'tiger', e:'🐯'}, {n:'monkey', e:'🐒'}, {n:'snake', e:'🐍'},
+  {n:'bear', e:'🐻'}, {n:'polar bear', e:'🐻‍❄️'}, {n:'bird', e:'🐦'}, {n:'crocodile', e:'🐊'},
+  {n:'hippo', e:'🦛'}, {n:'fox', e:'🦊'}, {n:'wolf', e:'🐺'}, {n:'kangaroo', e:'🦘'},
+  {n:'panda', e:'🐼'}, {n:'camel', e:'🐫'}, {n:'deer', e:'🦌'}, {n:'owl', e:'🦉'},
+  {n:'eagle', e:'🦅'}, {n:'rabbit', e:'🐇'}, {n:'turtle', e:'🐢'}, {n:'dolphin', e:'🐬'},
+  {n:'whale', e:'🐳'}, {n:'penguin', e:'🐧'}, {n:'frog', e:'🐸'}, {n:'butterfly', e:'🦋'},
+  {n:'bee', e:'🐝'}, {n:'shark', e:'🦈'}, {n:'octopus', e:'🐙'}, {n:'parrot', e:'🦜'},
+  {n:'peacock', e:'🦚'}
+];
+const VERBS = ['see','feed','find','help','count','visit','look at','play with'];
+const LETS_SENTENCES = [
+  {t:"Let's see the lion!", e:'🦁'}, {t:"Let's feed the monkey!", e:'🐒'},
+  {t:"Let's find the elephant!", e:'🐘'}, {t:"Let's help the panda!", e:'🐼'},
+  {t:"Let's count the zebras!", e:'🦓'}, {t:"Let's visit the zoo!", e:'🏞️'},
+  {t:"Let's look at the giraffe!", e:'🦒'}, {t:"Let's play with the animals!", e:'🐾'}
+];
+
+const ACTIVITIES = [
+  {id:'memory', title:'Memory Game', emoji:'🃏'},
+  {id:'matchname', title:'Match the Name', emoji:'🔗'},
+  {id:'dragdrop', title:'Drag the Name', emoji:'🖐️'},
+  {id:'listen', title:'Listen & Choose', emoji:'👂'},
+  {id:'spelling', title:'Spelling Time', emoji:'✍️'},
+  {id:'anagram', title:'Unscramble Letters', emoji:'🔤'},
+  {id:'hangman', title:'Hangman', emoji:'🎪'},
+  {id:'wordsearch', title:'Word Search', emoji:'🔍'},
+  {id:'crossword', title:'Crossword', emoji:'📝'},
+  {id:'whoami', title:'Who Am I?', emoji:'❓'},
+  {id:'chooseimg', title:'Choose the Picture', emoji:'🖼️'},
+  {id:'counting', title:'How Many?', emoji:'🔢'},
+  {id:'fillblank', title:"Complete with Let's", emoji:'💭'},
+  {id:'bestsentence', title:'Best Sentence', emoji:'⭐'},
+  {id:'story', title:'Zoo Adventure Story', emoji:'📖'},
+  {id:'kahoot', title:'Quick Quiz Race', emoji:'⏱️'},
+  {id:'wheel', title:'Animal Wheel', emoji:'🎡'},
+  {id:'puzzle', title:'Animal Puzzle', emoji:'🧩'},
+  {id:'catch', title:'Catch the Animal', emoji:'🎣'},
+  {id:'race', title:'Animal Race', emoji:'🏁'}
+];
+
+// ---------- STATE ----------
+let state = JSON.parse(localStorage.getItem('zooState') || 'null') || {
+  points:0, stars:0, coins:0, level:1, learned:[], done:[], name:''
+};
+let soundOn = true;
+let voices = [];
+
+function saveState(){ localStorage.setItem('zooState', JSON.stringify(state)); }
+
+function speechVoice(){
+  if(!voices.length) voices = speechSynthesis.getVoices();
+  return voices.find(v=>/en(-|_)(US|GB|AU)/i.test(v.lang) && /female|child|zira|samantha/i.test(v.name)) ||
+         voices.find(v=>/^en/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){
+  speechSynthesis.onvoiceschanged = ()=>{ voices = speechSynthesis.getVoices(); };
+}
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang='en-US'; u.pitch=1.3; u.rate=0.85;
+    const v = speechVoice(); if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+// simple sound effects using WebAudio (beeps) - no external files needed
+let actx;
+function beep(freq, dur, type='sine', vol=0.15){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(); const g = actx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.value=vol;
+    o.connect(g); g.connect(actx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+dur);
+    o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+function sfxCorrect(){ beep(660,.12); setTimeout(()=>beep(880,.15),100); }
+function sfxWrong(){ beep(180,.25,'sawtooth',0.1); }
+function sfxClick(){ beep(440,.06); }
+function sfxReward(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*90)); }
+
+document.getElementById('soundBtn').onclick = ()=>{
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+};
+
+// ---------- TOAST ----------
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ---------- REWARDS ----------
+function addReward({points=0, stars=0, coins=0}){
+  state.points += points; state.stars += stars; state.coins += coins;
+  const newLevel = 1 + Math.floor(state.points/100);
+  if(newLevel > state.level){ state.level = newLevel; toast('🎉 Level Up! Level '+state.level); confettiBurst(30); }
+  saveState(); updateHeader();
+}
+function markDone(id){
+  if(!state.done.includes(id)){
+    state.done.push(id); saveState();
+    renderActivities(); updateHeader();
+    if(state.done.length === ACTIVITIES.length){
+      setTimeout(()=>{ toast('🏆 ALL GAMES COMPLETE! See your diploma!'); confettiBurst(80); switchTab('certificate'); }, 600);
+    }
+  }
+}
+function updateHeader(){
+  document.getElementById('starCount').textContent = state.stars;
+  document.getElementById('coinCount').textContent = state.coins;
+  document.getElementById('pointCount').textContent = state.points;
+  document.getElementById('levelCount').textContent = state.level;
+  document.getElementById('progressText').textContent = state.done.length + ' / ' + ACTIVITIES.length + ' activities';
+  document.getElementById('progressBarFill').style.width = (state.done.length/ACTIVITIES.length*100) + '%';
+}
+
+// ---------- CONFETTI ----------
+function confettiBurst(n=40){
+  const layer = document.getElementById('confettiLayer');
+  const colors = ['#ff6fa5','#ffd93d','#3d9bfc','#2ecc71','#9b59f7','#ff9a3c'];
+  for(let i=0;i<n;i++){
+    const p = document.createElement('div');
+    p.className='confetti-piece';
+    p.style.left = Math.random()*100+'vw';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration = (2+Math.random()*2)+'s';
+    p.style.borderRadius = Math.random()>0.5 ? '50%':'2px';
+    layer.appendChild(p);
+    setTimeout(()=>p.remove(), 4200);
+  }
+}
+
+// ---------- BACKGROUND SCENE ----------
+function buildBackground(){
+  const bg = document.getElementById('bgLayer');
+  bg.innerHTML = '<div class="sun"></div><div class="ground"></div>';
+  // clouds
+  for(let i=0;i<4;i++){
+    const c = document.createElement('div');
+    c.className='cloud';
+    const w = 60+Math.random()*50, top = 20+Math.random()*140, left = Math.random()*90;
+    c.style.width=w+'px'; c.style.height=(w*0.4)+'px'; c.style.top=top+'px'; c.style.left=left+'%';
+    c.style.animation = 'floaty '+(8+Math.random()*4)+'s ease-in-out infinite';
+    bg.appendChild(c);
+  }
+  // trees
+  for(let i=0;i<6;i++){
+    const t = document.createElement('div');
+    t.className='tree';
+    t.style.left = (5+i*16+Math.random()*6)+'%';
+    t.style.animationDelay = (Math.random()*2)+'s';
+    t.innerHTML = '<div class="leaves"></div><div class="trunk"></div>';
+    bg.appendChild(t);
+  }
+  // floating animal emojis
+  const floaters = ['🦋','🐝','🦜','☁️'];
+  for(let i=0;i<6;i++){
+    const f = document.createElement('div');
+    f.className='float-animal';
+    f.textContent = floaters[i%floaters.length];
+    f.style.left = Math.random()*95+'%';
+    f.style.top = (10+Math.random()*60)+'%';
+    f.style.animationDelay = (Math.random()*4)+'s';
+    f.style.animationDuration = (5+Math.random()*4)+'s';
+    bg.appendChild(f);
+  }
+}
+
+// ---------- TABS ----------
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+name));
+  if(name==='certificate') renderCertificate();
+  sfxClick();
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+// ---------- VOCABULARY RENDER ----------
+function renderVocab(){
+  const grid = document.getElementById('vocabGrid');
+  grid.innerHTML = '';
+  ANIMALS.forEach((a,i)=>{
+    const card = document.createElement('div');
+    card.className = 'vocab-card' + (state.learned.includes(a.n) ? ' learned':'');
+    card.style.animationDelay = (i*0.03)+'s';
+    card.innerHTML = `<span class="vemoji">${a.e}</span><div class="vname">${a.n}</div>
+      <button class="vplay">🔊</button>`;
+    card.querySelector('.vplay').onclick = (ev)=>{
+      ev.stopPropagation(); playAnimal(a, card);
+    };
+    card.onclick = ()=> playAnimal(a, card);
+    grid.appendChild(card);
+  });
+}
+function playAnimal(a, card){
+  speak(a.n); sfxClick();
+  card.querySelector('.vemoji').style.transform = 'scale(1.3) rotate(-8deg)';
+  setTimeout(()=>{ card.querySelector('.vemoji').style.transform=''; },300);
+  if(!state.learned.includes(a.n)){
+    state.learned.push(a.n); saveState();
+    card.classList.add('learned');
+    addReward({points:2});
+  }
+}
+
+// ---------- GRAMMAR RENDER ----------
+function renderGrammar(){
+  const box = document.getElementById('letsExamples');
+  box.innerHTML = '';
+  LETS_SENTENCES.forEach((s)=>{
+    const div = document.createElement('div');
+    div.className = 'lets-example';
+    const highlighted = s.t.replace("Let's", '<span class="lets-highlight">Let\'s</span>');
+    div.innerHTML = `<span class="em">${s.e}</span><span>${highlighted}</span>`;
+    const btn = document.createElement('button');
+    btn.className='vplay';
+    btn.style.marginLeft='auto'; btn.style.background='var(--blue)'; btn.style.color='#fff';
+    btn.style.borderRadius='50%'; btn.style.width='36px'; btn.style.height='36px';
+    btn.textContent='🔊';
+    btn.onclick = ()=> speak(s.t.replace(/'/g,''));
+    div.appendChild(btn);
+    box.appendChild(div);
+  });
+}
+
+// ---------- ACTIVITIES GRID RENDER ----------
+function renderActivities(){
+  const grid = document.getElementById('activitiesGrid');
+  grid.innerHTML = '';
+  ACTIVITIES.forEach(a=>{
+    const c = document.createElement('div');
+    c.className = 'act-card' + (state.done.includes(a.id) ? ' done':'');
+    c.innerHTML = `<span class="aemoji">${a.emoji}</span><h3>${a.title}</h3>
+      <button class="play-act">▶ Play</button>`;
+    c.querySelector('.play-act').onclick = ()=>{ sfxClick(); openGame(a.id); };
+    grid.appendChild(c);
+  });
+}
+
+// ---------- UTILITIES ----------
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function pickRandom(arr,n){ return shuffle(arr).slice(0,n); }
+function randomAnimal(){ return ANIMALS[Math.floor(Math.random()*ANIMALS.length)]; }
+
+// ---------- GAME MODAL CONTROL ----------
+const modal = document.getElementById('gameModal');
+const gameArea = document.getElementById('gameArea');
+let activeCleanup = null;
+function openGame(id){
+  if(activeCleanup){ try{activeCleanup();}catch(e){} activeCleanup=null; }
+  modal.classList.add('open');
+  document.getElementById('gameTitle').textContent = ACTIVITIES.find(a=>a.id===id).emoji + ' ' + ACTIVITIES.find(a=>a.id===id).title;
+  document.getElementById('gameSub').textContent = '';
+  gameArea.innerHTML = '';
+  GAMES[id]();
+}
+function closeGame(){
+  if(activeCleanup){ try{activeCleanup();}catch(e){} activeCleanup=null; }
+  modal.classList.remove('open');
+  speechSynthesis && speechSynthesis.cancel();
+}
+function setSub(t){ document.getElementById('gameSub').textContent = t; }
+function feedback(msg, good){
+  let f = gameArea.querySelector('.feedback-msg');
+  if(!f){ f = document.createElement('div'); f.className='feedback-msg'; gameArea.appendChild(f); }
+  f.textContent = msg; f.className = 'feedback-msg ' + (good?'good':'bad');
+}
+
+// ============================================================
+// GENERIC MULTIPLE CHOICE ENGINE (used by several activities)
+// ============================================================
+function runMCQ({rounds, buildRound, activityId, onAllDone}){
+  let idx = 0, correctCount = 0;
+  const roundBox = document.createElement('div');
+  gameArea.appendChild(roundBox);
+  function nextRound(){
+    roundBox.innerHTML = '';
+    if(idx >= rounds){
+      const pct = Math.round(correctCount/rounds*100);
+      roundBox.innerHTML = `<div class="center">
+        <h3>🎉 Finished! You got ${correctCount}/${rounds} correct (${pct}%)</h3>
+        <button class="big-btn" onclick="closeGame()">Close</button></div>`;
+      addReward({points:correctCount*10, stars: pct>=70?3:(pct>=40?2:1), coins:correctCount*2});
+      markDone(activityId);
+      confettiBurst(20); sfxReward();
+      if(onAllDone) onAllDone();
+      return;
+    }
+    setSub(`Question ${idx+1} of ${rounds}`);
+    buildRound(idx, roundBox, (isCorrect)=>{
+      if(isCorrect) correctCount++;
+      setTimeout(nextRound, 900);
+    });
+    idx++;
+  }
+  nextRound();
+}
+function mcqChoices(container, options, correctIndex, onAnswered, renderLabel){
+  const grid = document.createElement('div'); grid.className='choice-grid';
+  options.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className='choice-btn';
+    b.innerHTML = renderLabel ? renderLabel(opt) : opt;
+    b.onclick = ()=>{
+      grid.querySelectorAll('.choice-btn').forEach(x=>x.style.pointerEvents='none');
+      if(i===correctIndex){ b.classList.add('correct'); sfxCorrect(); feedback('🎉 Correct! Great job!', true); }
+      else { b.classList.add('wrong'); grid.children[correctIndex].classList.add('correct'); sfxWrong(); feedback('Not quite! The answer was highlighted.', false); }
+      onAnswered(i===correctIndex);
+    };
+    grid.appendChild(b);
+  });
+  container.appendChild(grid);
+  const fb = document.createElement('div'); fb.className='feedback-msg'; container.appendChild(fb);
+}
+
+// ============================================================
+// GAMES OBJECT - one function per activity
+// ============================================================
+const GAMES = {};
+
+// 1. MEMORY GAME ------------------------------------------------
+GAMES.memory = function(){
+  setSub('Find all the matching animal pairs!');
+  const chosen = pickRandom(ANIMALS, 8);
+  let cards = shuffle([...chosen,...chosen].map((a,i)=>({...a, uid:i})));
+  const grid = document.createElement('div'); grid.className='memory-grid';
+  gameArea.appendChild(grid);
+  let first=null, second=null, lock=false, matches=0;
+  cards.forEach(c=>{
+    const el = document.createElement('div');
+    el.className='mem-card'; el.dataset.name=c.n;
+    el.textContent='❔';
+    el.onclick = ()=>{
+      if(lock || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+      el.textContent = c.e; el.classList.add('flipped'); sfxClick();
+      if(!first){ first={el,c}; }
+      else{
+        second={el,c}; lock=true;
+        if(first.c.n === second.c.n){
+          first.el.classList.add('matched'); second.el.classList.add('matched');
+          matches++; sfxCorrect(); speak(c.n);
+          first=null; second=null; lock=false;
+          if(matches === chosen.length){
+            setTimeout(()=>{
+              feedback('🎉 You matched all animals!', true);
+              addReward({points:80, stars:3, coins:10}); markDone('memory'); confettiBurst(25); sfxReward();
+            }, 300);
+          }
+        } else {
+          sfxWrong();
+          setTimeout(()=>{
+            first.el.textContent='❔'; first.el.classList.remove('flipped');
+            second.el.textContent='❔'; second.el.classList.remove('flipped');
+            first=null; second=null; lock=false;
+          }, 700);
+        }
+      }
+    };
+    grid.appendChild(el);
+  });
+};
+
+// 2. MATCH THE NAME ------------------------------------------------
+GAMES.matchname = function(){
+  setSub('Click the animal, then click its matching name!');
+  const chosen = pickRandom(ANIMALS, 6);
+  const leftOrder = shuffle(chosen), rightOrder = shuffle(chosen);
+  const wrap = document.createElement('div'); wrap.style.display='flex'; wrap.style.gap='30px'; wrap.style.justifyContent='center'; wrap.style.flexWrap='wrap';
+  const col1 = document.createElement('div'); col1.style.display='flex'; col1.style.flexDirection='column'; col1.style.gap='8px';
+  const col2 = document.createElement('div'); col2.style.display='flex'; col2.style.flexDirection='column'; col2.style.gap='8px';
+  let selEmoji=null, matched=0;
+  leftOrder.forEach(a=>{
+    const b=document.createElement('button'); b.className='choice-btn'; b.style.fontSize='2rem'; b.textContent=a.e;
+    b.onclick=()=>{ if(b.disabled) return; document.querySelectorAll('#gameArea .choice-btn').forEach(x=>x.style.outline=''); selEmoji={a,b}; b.style.outline='4px solid var(--blue)'; sfxClick(); };
+    col1.appendChild(b);
+  });
+  rightOrder.forEach(a=>{
+    const b=document.createElement('button'); b.className='choice-btn'; b.textContent=a.n;
+    b.onclick=()=>{
+      if(!selEmoji || b.disabled) return;
+      if(selEmoji.a.n === a.n){
+        selEmoji.b.classList.add('correct'); b.classList.add('correct');
+        selEmoji.b.disabled=true; b.disabled=true; matched++; sfxCorrect(); speak(a.n);
+        selEmoji=null;
+        if(matched===chosen.length){
+          feedback('🎉 Perfect matching!', true);
+          addReward({points:60,stars:3,coins:8}); markDone('matchname'); confettiBurst(20); sfxReward();
+        }
+      } else { b.classList.add('wrong'); sfxWrong(); setTimeout(()=>b.classList.remove('wrong'),500); }
+    };
+    col2.appendChild(b);
+  });
+  wrap.appendChild(col1); wrap.appendChild(col2); gameArea.appendChild(wrap);
+};
+
+// 3. DRAG AND DROP NAME ------------------------------------------------
+GAMES.dragdrop = function(){
+  setSub('Drag the correct name under each picture! (or tap name then tap the picture)');
+  const chosen = pickRandom(ANIMALS, 5);
+  const names = shuffle(chosen.map(a=>a.n));
+  const picsWrap = document.createElement('div'); picsWrap.style.display='flex'; picsWrap.style.gap='16px'; picsWrap.style.flexWrap='wrap'; picsWrap.style.justifyContent='center';
+  const namesWrap = document.createElement('div'); namesWrap.style.display='flex'; namesWrap.style.gap='10px'; namesWrap.style.flexWrap='wrap'; namesWrap.style.justifyContent='center'; namesWrap.style.marginTop='20px';
+  let placedCount=0, selectedTile=null;
+  chosen.forEach(a=>{
+    const slot=document.createElement('div');
+    slot.style.textAlign='center';
+    slot.innerHTML = `<div style="font-size:3rem;">${a.e}</div><div class="answer-slot" data-answer="${a.n}" style="width:100px;margin-top:6px;">?</div>`;
+    const dropTarget = slot.querySelector('.answer-slot');
+    dropTarget.ondragover = (e)=>e.preventDefault();
+    dropTarget.ondrop = (e)=>{ e.preventDefault(); const name=e.dataTransfer.getData('text'); tryPlace(name, dropTarget); };
+    dropTarget.onclick = ()=>{ if(selectedTile) tryPlace(selectedTile.textContent, dropTarget, selectedTile); };
+    picsWrap.appendChild(slot);
+  });
+  function tryPlace(name, dropTarget, tileEl){
+    if(dropTarget.classList.contains('used-final')) return;
+    if(name === dropTarget.dataset.answer){
+      dropTarget.textContent = name; dropTarget.style.background='#d4f8d4'; dropTarget.classList.add('used-final');
+      sfxCorrect(); speak(name); placedCount++;
+      if(tileEl) tileEl.remove(); else { const t=[...namesWrap.children].find(x=>x.textContent===name); if(t) t.remove(); }
+      selectedTile=null;
+      if(placedCount===chosen.length){
+        feedback('🎉 All animals matched!', true);
+        addReward({points:70,stars:3,coins:9}); markDone('dragdrop'); confettiBurst(20); sfxReward();
+      }
+    } else { sfxWrong(); dropTarget.style.background='#ffd9d9'; setTimeout(()=>dropTarget.style.background='',400); }
+  }
+  names.forEach(n=>{
+    const tile=document.createElement('div'); tile.className='letter-tile'; tile.style.width='auto'; tile.style.padding='0 14px'; tile.textContent=n; tile.draggable=true;
+    tile.ondragstart=(e)=>e.dataTransfer.setData('text', n);
+    tile.onclick=()=>{ document.querySelectorAll('#gameArea .letter-tile').forEach(x=>x.style.outline=''); selectedTile=tile; tile.style.outline='3px solid #fff'; sfxClick(); };
+    namesWrap.appendChild(tile);
+  });
+  gameArea.appendChild(picsWrap); gameArea.appendChild(namesWrap);
+};
+
+// 4. LISTEN AND CHOOSE ------------------------------------------------
+GAMES.listen = function(){
+  setSub('Tap the speaker, then choose the correct animal!');
+  runMCQ({rounds:6, activityId:'listen', buildRound:(i,box,done)=>{
+    const chosen = pickRandom(ANIMALS,4);
+    const correct = chosen[0]; const opts = shuffle(chosen);
+    const correctIdx = opts.findIndex(o=>o.n===correct.n);
+    const btn=document.createElement('button'); btn.className='big-btn'; btn.textContent='🔊 Play Sound'; btn.style.display='block'; btn.style.margin='0 auto 10px';
+    btn.onclick=()=>speak(correct.n);
+    box.appendChild(btn); speak(correct.n);
+    mcqChoices(box, opts, correctIdx, done, o=>`<span style="font-size:2.2rem;">${o.e}</span>`);
+  }});
+};
+
+// 5. SPELLING ------------------------------------------------
+GAMES.spelling = function(){
+  setSub('Look at the picture and type the animal name!');
+  const words = pickRandom(ANIMALS, 6);
+  let idx=0, correct=0;
+  const box=document.createElement('div'); box.className='center'; gameArea.appendChild(box);
+  function round(){
+    box.innerHTML='';
+    if(idx>=words.length){
+      box.innerHTML = `<h3>🎉 You spelled ${correct}/${words.length} correctly!</h3><button class="big-btn" onclick="closeGame()">Close</button>`;
+      addReward({points:correct*12, stars: correct>=5?3:(correct>=3?2:1), coins:correct*2});
+      markDone('spelling'); confettiBurst(20); sfxReward();
+      return;
+    }
+    const a = words[idx];
+    setSub(`Word ${idx+1} of ${words.length}`);
+    box.innerHTML = `<div style="font-size:4rem;">${a.e}</div>
+      <button class="vplay" style="background:var(--blue);color:#fff;border-radius:50%;width:40px;height:40px;margin:8px;" onclick="speak('${a.n}')">🔊</button><br>
+      <input type="text" class="text-input" id="spellInput" placeholder="type here" autocomplete="off"><br>
+      <button class="big-btn" id="spellCheck">Check ✅</button>
+      <div class="feedback-msg" id="spellFb"></div>`;
+    speak(a.n);
+    const check = ()=>{
+      const val = document.getElementById('spellInput').value.trim().toLowerCase();
+      const fb = document.getElementById('spellFb');
+      if(val === a.n){ fb.className='feedback-msg good'; fb.textContent='🎉 Correct! Well done!'; correct++; sfxCorrect(); }
+      else { fb.className='feedback-msg bad'; fb.textContent=`Not quite. The word was "${a.n}".`; sfxWrong(); }
+      idx++; setTimeout(round, 1100);
+    };
+    document.getElementById('spellCheck').onclick = check;
+    document.getElementById('spellInput').onkeydown = (e)=>{ if(e.key==='Enter') check(); };
+    document.getElementById('spellInput').focus();
+  }
+  round();
+};
+
+// 6. ANAGRAM / UNSCRAMBLE ------------------------------------------------
+GAMES.anagram = function(){
+  setSub('Tap the letters in order to spell the animal name!');
+  const words = pickRandom(ANIMALS.filter(a=>!a.n.includes(' ')), 6);
+  let idx=0, correct=0;
+  const box=document.createElement('div'); box.className='center'; gameArea.appendChild(box);
+  function round(){
+    box.innerHTML='';
+    if(idx>=words.length){
+      box.innerHTML=`<h3>🎉 Unscrambled ${correct}/${words.length}!</h3><button class="big-btn" onclick="closeGame()">Close</button>`;
+      addReward({points:correct*10, stars: correct>=5?3:(correct>=3?2:1), coins:correct*2});
+      markDone('anagram'); confettiBurst(20); sfxReward();
+      return;
+    }
+    const a = words[idx]; setSub(`Word ${idx+1} of ${words.length}`);
+    let letters = shuffle(a.n.split(''));
+    let answer = [];
+    box.innerHTML = `<div style="font-size:3.5rem;">${a.e}</div>
+      <button class="vplay" style="background:var(--blue);color:#fff;border-radius:50%;width:36px;height:36px;" onclick="speak('${a.n}')">🔊</button>
+      <div class="answer-slots" id="ansSlots"></div>
+      <div class="letters-row" id="lettersRow"></div>
+      <button class="big-btn" id="clearBtn">🔄 Clear</button>
+      <div class="feedback-msg" id="anaFb"></div>`;
+    const slotsBox = document.getElementById('ansSlots');
+    for(let i=0;i<a.n.length;i++){ const s=document.createElement('div'); s.className='answer-slot'; slotsBox.appendChild(s); }
+    const lettersRow = document.getElementById('lettersRow');
+    function renderLetters(){
+      lettersRow.innerHTML='';
+      letters.forEach((l,li)=>{
+        const t=document.createElement('div'); t.className='letter-tile'+(answer.some(x=>x.li===li)?' used':'');
+        t.textContent=l;
+        t.onclick=()=>{
+          if(answer.some(x=>x.li===li) || answer.length>=a.n.length) return;
+          answer.push({l,li}); sfxClick(); renderAll();
+        };
+        lettersRow.appendChild(t);
+      });
+    }
+    function renderAll(){
+      renderLetters();
+      [...slotsBox.children].forEach((s,i)=>{ s.textContent = answer[i]? answer[i].l : ''; });
+      if(answer.length === a.n.length){
+        const word = answer.map(x=>x.l).join('');
+        const fb = document.getElementById('anaFb');
+        if(word === a.n){ fb.className='feedback-msg good'; fb.textContent='🎉 Correct!'; correct++; sfxCorrect(); speak(a.n); }
+        else { fb.className='feedback-msg bad'; fb.textContent=`Oops! It was "${a.n}".`; sfxWrong(); }
+        idx++; setTimeout(round, 1100);
+      }
+    }
+    document.getElementById('clearBtn').onclick = ()=>{ answer=[]; renderAll(); };
+    renderAll();
+  }
+  round();
+};
+
+// 7. HANGMAN ------------------------------------------------
+GAMES.hangman = function(){
+  const word = randomAnimal();
+  const w = word.n.replace(' ','');
+  setSub('Guess the animal! You have 6 lives.');
+  let guessed = [], lives = 6;
+  const box = document.createElement('div'); gameArea.appendChild(box);
+  function render(){
+    box.innerHTML = `
+      <div class="center" style="font-size:3rem;">${'❤️'.repeat(lives)}${'🖤'.repeat(6-lives)}</div>
+      <div class="hangman-word" id="hword"></div>
+      <div class="center" style="font-size:2.5rem;margin:8px 0;">${lives<=0? word.e : (guessed.length && [...word.n].every((c,i)=>c===' '||guessed.includes(c)) ? word.e : '❓')}</div>
+      <div class="keyboard" id="kb"></div>
+      <div class="feedback-msg" id="hmFb"></div>`;
+    const hword = document.getElementById('hword');
+    for(const ch of word.n){
+      const s=document.createElement('span');
+      s.textContent = ch===' ' ? '\\u00A0' : (guessed.includes(ch) || lives<=0 ? ch : '_');
+      hword.appendChild(s);
+    }
+    const kb = document.getElementById('kb');
+    'abcdefghijklmnopqrstuvwxyz'.split('').forEach(ch=>{
+      const b=document.createElement('button'); b.className='key-btn'; b.textContent=ch;
+      if(guessed.includes(ch)) b.classList.add(word.n.includes(ch)?'used-correct':'used-wrong');
+      if(guessed.includes(ch) || lives<=0 || won()) b.disabled=true;
+      b.onclick=()=>{
+        if(guessed.includes(ch)) return;
+        guessed.push(ch);
+        if(word.n.includes(ch)){ sfxCorrect(); } else { lives--; sfxWrong(); }
+        checkEnd();
+      };
+      kb.appendChild(b);
+    });
+  }
+  function won(){ return [...word.n].every(c=>c===' '||guessed.includes(c)); }
+  function checkEnd(){
+    render();
+    if(won()){
+      document.getElementById('hmFb').className='feedback-msg good';
+      document.getElementById('hmFb').textContent='🎉 You saved the '+word.n+'!'; speak(word.n);
+      addReward({points:60,stars:3,coins:8}); markDone('hangman'); confettiBurst(20); sfxReward();
+    } else if(lives<=0){
+      document.getElementById('hmFb').className='feedback-msg bad';
+      document.getElementById('hmFb').textContent='The word was "'+word.n+'". Try again!';
+      addReward({points:15,stars:1,coins:2}); markDone('hangman');
+    }
+  }
+  render();
+};
+
+// 8. WORD SEARCH ------------------------------------------------
+GAMES.wordsearch = function(){
+  setSub('Find the hidden animal words! Tap first and last letter of each word.');
+  const size = 9;
+  const words = pickRandom(ANIMALS.filter(a=>a.n.length<=8 && !a.n.includes(' ')), 5).map(a=>a.n.toUpperCase());
+  let grid = Array.from({length:size},()=>Array(size).fill(null));
+  const dirs = [[0,1],[1,0],[1,1],[0,-1]]; // right, down, diag-down-right, left
+  function place(word){
+    for(let attempt=0; attempt<200; attempt++){
+      const dir = dirs[Math.floor(Math.random()*dirs.length)];
+      const r0 = Math.floor(Math.random()*size), c0 = Math.floor(Math.random()*size);
+      let r=r0,c=c0, ok=true;
+      for(let i=0;i<word.length;i++){
+        const rr=r+dir[0]*i, cc=c+dir[1]*i;
+        if(rr<0||rr>=size||cc<0||cc>=size||(grid[rr][cc] && grid[rr][cc]!==word[i])){ ok=false; break; }
+      }
+      if(ok){
+        for(let i=0;i<word.length;i++){ grid[r0+dir[0]*i][c0+dir[1]*i]=word[i]; }
+        return {r0,c0,dir};
+      }
+    }
+    return null;
+  }
+  const placements = {};
+  words.forEach(w=>{ const p = place(w); if(p) placements[w]=p; });
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++) if(!grid[r][c]) grid[r][c] = String.fromCharCode(65+Math.floor(Math.random()*26));
+
+  const wrap = document.createElement('div');
+  const gridEl = document.createElement('div'); gridEl.className='ws-grid'; gridEl.style.gridTemplateColumns=`repeat(${size},32px)`;
+  wrap.appendChild(gridEl);
+  const cells = [];
+  for(let r=0;r<size;r++){ cells.push([]); for(let c=0;c<size;c++){
+    const cell=document.createElement('div'); cell.className='ws-cell'; cell.textContent=grid[r][c]; cell.dataset.r=r; cell.dataset.c=c;
+    gridEl.appendChild(cell); cells[r].push(cell);
+  }}
+  const listEl = document.createElement('div'); listEl.className='ws-words-list';
+  words.forEach(w=>{ const chip=document.createElement('div'); chip.className='ws-word-chip'; chip.textContent=w; chip.dataset.word=w; listEl.appendChild(chip); });
+  wrap.appendChild(listEl);
+  gameArea.appendChild(wrap);
+
+  let start=null, foundCount=0;
+  function clearSelection(){ cells.flat().forEach(c=>{ if(!c.classList.contains('found')) c.classList.remove('selected'); }); }
+  function cellClick(r,c){
+    if(!start){ start={r,c}; cells[r][c].classList.add('selected'); sfxClick(); return; }
+    const end={r,c};
+    // determine line between start and end
+    const dr = Math.sign(end.r-start.r), dc = Math.sign(end.c-start.c);
+    let path=[]; let rr=start.r, cc=start.c;
+    let steps = Math.max(Math.abs(end.r-start.r), Math.abs(end.c-start.c));
+    let valid = true;
+    if(dr===0 && dc===0){ valid=false; }
+    for(let i=0;i<=steps;i++){
+      const R = start.r+dr*i, C=start.c+dc*i;
+      if(R<0||R>=size||C<0||C>=size){ valid=false; break; }
+      path.push([R,C]);
+    }
+    if(valid){
+      const word1 = path.map(([R,C])=>grid[R][C]).join('');
+      const word2 = [...word1].reverse().join('');
+      const match = words.find(w=> !document.querySelector(`.ws-word-chip[data-word="${w}"]`).classList.contains('found') && (w===word1 || w===word2));
+      if(match){
+        path.forEach(([R,C])=>cells[R][C].classList.add('found'));
+        document.querySelector(`.ws-word-chip[data-word="${match}"]`).classList.add('found');
+        foundCount++; sfxCorrect(); speak(match.toLowerCase());
+        if(foundCount===words.length){
+          setTimeout(()=>{
+            feedback('🎉 Found all words!', true);
+            addReward({points:70,stars:3,coins:9}); markDone('wordsearch'); confettiBurst(20); sfxReward();
+          },300);
+        }
+      } else sfxWrong();
+    }
+    clearSelection(); start=null;
+  }
+  cells.flat().forEach(cell=>{ cell.onclick=()=>cellClick(+cell.dataset.r, +cell.dataset.c); });
+  const fb=document.createElement('div'); fb.className='feedback-msg'; gameArea.appendChild(fb);
+};
+
+// 9. CROSSWORD (simple, non-overlap-safe layout) ------------------------------------------------
+GAMES.crossword = function(){
+  setSub('Fill in the animal names using the clues!');
+  const chosen = pickRandom(ANIMALS.filter(a=>a.n.length>=3 && a.n.length<=8 && !a.n.includes(' ')), 4);
+  const wrap = document.createElement('div'); wrap.className='center';
+  const cluesBox = document.createElement('div'); cluesBox.className='cw-clues';
+  const inputsById = {};
+  chosen.forEach((a,i)=>{
+    const row = document.createElement('div'); row.style.margin='10px 0';
+    row.innerHTML = `<div style="font-weight:800;">${i+1}. ${a.e} (${a.n.length} letters)</div>`;
+    const lettersRow = document.createElement('div'); lettersRow.style.display='flex'; lettersRow.style.gap='4px'; lettersRow.style.justifyContent='center'; lettersRow.style.marginTop='6px';
+    const inputs = [];
+    for(let c=0;c<a.n.length;c++){
+      const cell=document.createElement('div'); cell.className='cw-cell';
+      const inp=document.createElement('input'); inp.maxLength=1;
+      inp.oninput = ()=>{ inp.value = inp.value.toLowerCase().replace(/[^a-z]/g,''); if(inp.value && inputs[c+1]) inputs[c+1].focus(); checkWord(); };
+      cell.appendChild(inp); lettersRow.appendChild(cell); inputs.push(inp);
+    }
+    inputsById[a.n]=inputs;
+    row.appendChild(lettersRow);
+    cluesBox.appendChild(row);
+    function checkWord(){
+      const val = inputs.map(x=>x.value).join('');
+      if(val.length===a.n.length){
+        if(val===a.n){ inputs.forEach(x=>x.style.background='#c8f5c8'); sfxCorrect(); speak(a.n); checkAllDone(); }
+      }
+    }
+  });
+  wrap.appendChild(cluesBox); gameArea.appendChild(wrap);
+  function checkAllDone(){
+    const allDone = chosen.every(a=> inputsById[a.n].map(x=>x.value).join('')===a.n);
+    if(allDone){
+      feedback('🎉 Crossword complete!', true);
+      addReward({points:80,stars:3,coins:10}); markDone('crossword'); confettiBurst(20); sfxReward();
+    }
+  }
+  const fb=document.createElement('div'); fb.className='feedback-msg'; gameArea.appendChild(fb);
+};
+
+// 10. WHO AM I? ------------------------------------------------
+GAMES.whoami = function(){
+  const clueBank = {
+    lion:['I am the king of the jungle.','I have a big golden mane.','I say ROAR!'],
+    elephant:['I am very big and grey.','I have a long trunk.','I never forget!'],
+    giraffe:['I have a very long neck.','I eat leaves from tall trees.','I have spots on my body.'],
+    zebra:['I have black and white stripes.','I look like a striped horse.'],
+    monkey:['I love to climb trees.','I like eating bananas.'],
+    owl:['I am awake at night.','I say "who who".'],
+    penguin:['I cannot fly but I can swim.','I live where it is very cold.'],
+    turtle:['I carry my house on my back.','I am very slow.'],
+    kangaroo:['I carry my baby in a pouch.','I hop very high.'],
+    bee:['I make honey.','I can sting!'],
+  };
+  const keys = Object.keys(clueBank).filter(k=>ANIMALS.some(a=>a.n===k));
+  runMCQ({rounds:5, activityId:'whoami', buildRound:(i,box,done)=>{
+    const key = keys[Math.floor(Math.random()*keys.length)];
+    const animal = ANIMALS.find(a=>a.n===key);
+    const clue = clueBank[key][Math.floor(Math.random()*clueBank[key].length)];
+    const opts = shuffle([animal, ...pickRandom(ANIMALS.filter(a=>a.n!==key),3)]);
+    const correctIdx = opts.findIndex(o=>o.n===key);
+    box.innerHTML = `<p style="font-size:1.2rem;font-weight:700;text-align:center;">🕵️ "${clue}"<br>Who am I?</p>`;
+    speak(clue);
+    mcqChoices(box, opts, correctIdx, done, o=>`<span style="font-size:2.2rem;">${o.e}</span>`);
+  }});
+};
+
+// 11. CHOOSE THE PICTURE ------------------------------------------------
+GAMES.chooseimg = function(){
+  runMCQ({rounds:6, activityId:'chooseimg', buildRound:(i,box,done)=>{
+    const chosen = pickRandom(ANIMALS,4); const correct=chosen[0];
+    const opts = shuffle(chosen); const correctIdx = opts.findIndex(o=>o.n===correct.n);
+    box.innerHTML = `<p style="font-size:1.3rem;font-weight:800;text-align:center;">Find: <b>${correct.n}</b></p>`;
+    speak(correct.n);
+    mcqChoices(box, opts, correctIdx, done, o=>`<span style="font-size:2.2rem;">${o.e}</span>`);
+  }});
+};
+
+// 12. COUNTING ------------------------------------------------
+GAMES.counting = function(){
+  runMCQ({rounds:5, activityId:'counting', buildRound:(i,box,done)=>{
+    const animal = randomAnimal();
+    const count = 2 + Math.floor(Math.random()*6);
+    const opts = shuffle([count, count+1, count-1>0?count-1:count+2, count+2]);
+    const correctIdx = opts.findIndex(o=>o===count);
+    box.innerHTML = `<p style="font-size:1.1rem;font-weight:800;text-align:center;">How many ${animal.n}s do you see?</p>
+      <div style="font-size:2rem;text-align:center;line-height:2.2;">${animal.e.repeat(count)}</div>`;
+    speak('How many '+animal.n+'s?');
+    mcqChoices(box, opts, correctIdx, done);
+  }});
+};
+
+// 13. FILL IN THE BLANK WITH LET'S ------------------------------------------------
+GAMES.fillblank = function(){
+  runMCQ({rounds:6, activityId:'fillblank', buildRound:(i,box,done)=>{
+    const s = LETS_SENTENCES[Math.floor(Math.random()*LETS_SENTENCES.length)];
+    const parts = s.t.split(' ');
+    const blankIdx = 1; // the verb word after Let's
+    const answer = parts[blankIdx].replace(/[!.,]/g,'');
+    const display = parts.map((p,idx)=> idx===blankIdx ? '_____' : p).join(' ');
+    const otherVerbs = shuffle(VERBS.filter(v=>v!==answer)).slice(0,3);
+    const opts = shuffle([answer, ...otherVerbs]);
+    const correctIdx = opts.findIndex(o=>o===answer);
+    box.innerHTML = `<p style="font-size:1.2rem;font-weight:800;text-align:center;">${s.e} ${display}</p>`;
+    speak(s.t);
+    mcqChoices(box, opts, correctIdx, done);
+  }});
+};
+
+// 14. BEST SENTENCE ------------------------------------------------
+GAMES.bestsentence = function(){
+  runMCQ({rounds:5, activityId:'bestsentence', buildRound:(i,box,done)=>{
+    const correct = LETS_SENTENCES[Math.floor(Math.random()*LETS_SENTENCES.length)];
+    const wrongOptions = [
+      correct.t.replace("Let's","Lets to"),
+      correct.t.replace("Let's","I Let's"),
+      correct.t.replace("Let's","Let"),
+    ];
+    const opts = shuffle([correct.t, ...pickRandom(wrongOptions,3)]);
+    const correctIdx = opts.findIndex(o=>o===correct.t);
+    box.innerHTML = `<p style="font-size:1.1rem;font-weight:800;text-align:center;">${correct.e} Which sentence is correct?</p>`;
+    const grid=document.createElement('div'); grid.className='choice-grid'; grid.style.gridTemplateColumns='1fr';
+    opts.forEach((o,idx)=>{
+      const b=document.createElement('button'); b.className='choice-btn'; b.style.fontSize='1rem'; b.textContent=o;
+      b.onclick=()=>{
+        grid.querySelectorAll('.choice-btn').forEach(x=>x.style.pointerEvents='none');
+        if(idx===correctIdx){ b.classList.add('correct'); sfxCorrect(); feedback('🎉 Correct!',true); speak(correct.t);}
+        else { b.classList.add('wrong'); grid.children[correctIdx].classList.add('correct'); sfxWrong(); feedback('Not quite!',false); }
+        done(idx===correctIdx);
+      };
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+    const fb=document.createElement('div'); fb.className='feedback-msg'; box.appendChild(fb);
+  }});
+};
+
+// 15. INTERACTIVE STORY ------------------------------------------------
+GAMES.story = function(){
+  setSub('Make choices to explore the zoo!');
+  const box = document.createElement('div'); box.className='story-box'; gameArea.appendChild(box);
+  let stepCount = 0;
+  const nodes = {
+    start:{text:"You arrive at the zoo gate! What do you say?", emoji:'🚪', choices:[
+      {label:"Let's see the lion!", next:'lion'}, {label:"Let's visit the birds!", next:'birds'}]},
+    lion:{text:"You see a big lion! It roars! What next?", emoji:'🦁', choices:[
+      {label:"Let's feed the monkey!", next:'monkey'}, {label:"Let's find the elephant!", next:'elephant'}]},
+    birds:{text:"Beautiful parrots are singing! What next?", emoji:'🦜', choices:[
+      {label:"Let's look at the giraffe!", next:'giraffe'}, {label:"Let's help the panda!", next:'panda'}]},
+    monkey:{text:"The monkey eats a banana happily! Where now?", emoji:'🐒', choices:[
+      {label:"Let's count the zebras!", next:'end'}]},
+    elephant:{text:"The elephant sprays water with its trunk! Where now?", emoji:'🐘', choices:[
+      {label:"Let's play with the animals!", next:'end'}]},
+    giraffe:{text:"The giraffe reaches a very tall tree! Where now?", emoji:'🦒', choices:[
+      {label:"Let's play with the animals!", next:'end'}]},
+    panda:{text:"You help the panda find bamboo! Where now?", emoji:'🐼', choices:[
+      {label:"Let's count the zebras!", next:'end'}]},
+    end:{text:"What a wonderful day at the zoo! You are an Animal Explorer!", emoji:'🏆', choices:[]}
+  };
+  function render(key){
+    const node = nodes[key];
+    box.innerHTML = `<div class="story-emoji">${node.emoji}</div><div class="story-text">${node.text}</div><div class="story-choices"></div>`;
+    speak(node.text);
+    const choicesBox = box.querySelector('.story-choices');
+    if(node.choices.length===0){
+      const btn=document.createElement('button'); btn.className='big-btn'; btn.textContent='🎉 Finish Adventure!';
+      btn.onclick=()=>{
+        addReward({points:60,stars:3,coins:8}); markDone('story'); confettiBurst(25); sfxReward();
+        feedback('🎉 Adventure complete!', true); box.appendChild(document.querySelector('#gameArea .feedback-msg')||document.createElement('div'));
+      };
+      choicesBox.appendChild(btn);
+      return;
+    }
+    node.choices.forEach(ch=>{
+      const b=document.createElement('button'); b.className='big-btn'; b.textContent=ch.label;
+      b.onclick=()=>{ sfxClick(); stepCount++; render(ch.next); };
+      choicesBox.appendChild(b);
+    });
+  }
+  render('start');
+};
+
+// 16. KAHOOT STYLE QUICK QUIZ ------------------------------------------------
+GAMES.kahoot = function(){
+  setSub('Answer fast! You have 8 seconds per question!');
+  let idx=0, correct=0, timerInt;
+  const box=document.createElement('div'); gameArea.appendChild(box);
+  function round(){
+    clearInterval(timerInt);
+    if(idx>=6){
+      box.innerHTML = `<div class="center"><h3>🎉 Quiz complete! ${correct}/6 correct!</h3><button class="big-btn" onclick="closeGame()">Close</button></div>`;
+      addReward({points:correct*15, stars: correct>=5?3:(correct>=3?2:1), coins:correct*3});
+      markDone('kahoot'); confettiBurst(20); sfxReward();
+      return;
+    }
+    const chosen = pickRandom(ANIMALS,4); const correctAnimal=chosen[0];
+    const opts = shuffle(chosen); const correctIdx = opts.findIndex(o=>o.n===correctAnimal.n);
+    let timeLeft = 8;
+    box.innerHTML = `<p style="font-size:1.2rem;font-weight:800;text-align:center;">Find: <b>${correctAnimal.n}</b></p>
+      <div class="timer-bar-bg"><div class="timer-bar-fill" id="timerFill"></div></div>
+      <div class="choice-grid" id="kOpts"></div>
+      <div class="feedback-msg" id="kFb"></div>`;
+    speak(correctAnimal.n);
+    const optsBox = document.getElementById('kOpts');
+    let answered=false;
+    opts.forEach((o,i)=>{
+      const b=document.createElement('button'); b.className='choice-btn'; b.innerHTML=`<span style="font-size:2.2rem;">${o.e}</span>`;
+      b.onclick=()=>{
+        if(answered) return; answered=true; clearInterval(timerInt);
+        if(i===correctIdx){ b.classList.add('correct'); correct++; sfxCorrect(); document.getElementById('kFb').className='feedback-msg good'; document.getElementById('kFb').textContent='🎉 Fast & correct!'; }
+        else { b.classList.add('wrong'); optsBox.children[correctIdx].classList.add('correct'); sfxWrong(); document.getElementById('kFb').className='feedback-msg bad'; document.getElementById('kFb').textContent='Too bad!'; }
+        idx++; setTimeout(round, 900);
+      };
+      optsBox.appendChild(b);
+    });
+    timerInt = setInterval(()=>{
+      timeLeft -= 0.1;
+      const fill = document.getElementById('timerFill'); if(fill) fill.style.width = Math.max(0,(timeLeft/8*100))+'%';
+      if(timeLeft<=0){
+        clearInterval(timerInt);
+        if(!answered){ answered=true; sfxWrong(); optsBox.children[correctIdx].classList.add('correct'); document.getElementById('kFb').className='feedback-msg bad'; document.getElementById('kFb').textContent="Time's up!"; idx++; setTimeout(round,900); }
+      }
+    }, 100);
+  }
+  round();
+};
+
+// 17. RANDOM WHEEL ------------------------------------------------
+GAMES.wheel = function(){
+  setSub('Spin the wheel and say the animal name!');
+  const chosen = pickRandom(ANIMALS,8);
+  const wrap=document.createElement('div'); wrap.className='wheel-wrap';
+  wrap.innerHTML = `<div class="wheel-pointer">🔻</div><canvas id="wheelCanvas" width="280" height="280"></canvas>
+    <button class="big-btn" id="spinBtn">🎡 SPIN!</button>
+    <div class="feedback-msg" id="wheelFb"></div>`;
+  gameArea.appendChild(wrap);
+  const canvas = document.getElementById('wheelCanvas'); const ctx = canvas.getContext('2d');
+  const n = chosen.length; const colors=['#ff6fa5','#ffd93d','#3d9bfc','#2ecc71','#9b59f7','#ff9a3c','#ff5e57','#4caf50'];
+  let rotation = 0, spinCount = 0;
+  function drawWheel(rot){
+    ctx.clearRect(0,0,280,280);
+    ctx.save(); ctx.translate(140,140); ctx.rotate(rot);
+    for(let i=0;i<n;i++){
+      const start = i/n*2*Math.PI, end=(i+1)/n*2*Math.PI;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,130,start,end); ctx.closePath();
+      ctx.fillStyle=colors[i%colors.length]; ctx.fill();
+      ctx.save(); ctx.rotate((start+end)/2); ctx.font='28px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(chosen[i].e, 85, 8); ctx.restore();
+    }
+    ctx.restore();
+  }
+  drawWheel(0);
+  document.getElementById('spinBtn').onclick = ()=>{
+    sfxClick();
+    const extraSpins = 5 + Math.random()*3;
+    const finalRot = rotation + extraSpins*2*Math.PI;
+    const duration=2500; const startTime=performance.now(); const startRot=rotation;
+    function animate(now){
+      const t = Math.min(1,(now-startTime)/duration);
+      const ease = 1-Math.pow(1-t,3);
+      rotation = startRot + (finalRot-startRot)*ease;
+      drawWheel(rotation);
+      if(t<1) requestAnimationFrame(animate);
+      else{
+        const norm = (2*Math.PI - (rotation % (2*Math.PI))) % (2*Math.PI);
+        const idx = Math.floor(norm/(2*Math.PI/n)) % n;
+        const winner = chosen[idx];
+        speak(winner.n);
+        document.getElementById('wheelFb').className='feedback-msg good';
+        document.getElementById('wheelFb').textContent = `🎉 You landed on: ${winner.e} ${winner.n}!`;
+        spinCount++; addReward({points:10,coins:2});
+        if(spinCount>=3){ addReward({stars:3}); markDone('wheel'); confettiBurst(15); sfxReward(); }
+      }
+    }
+    requestAnimationFrame(animate);
+  };
+};
+
+// 18. PUZZLE (sliding 3x3) ------------------------------------------------
+GAMES.puzzle = function(){
+  setSub('Slide the pieces to complete the animal picture!');
+  const animal = randomAnimal();
+  const size=3;
+  let tiles = [...Array(size*size-1).keys()].map(i=>i+1); tiles.push(0); // 0 = empty
+  tiles = shuffle(tiles);
+  // ensure solvable-ish by shuffling via random valid moves instead
+  tiles = [1,2,3,4,5,6,7,8,0];
+  let emptyIdx = 8;
+  for(let i=0;i<80;i++){
+    const moves = validMoves(emptyIdx);
+    const m = moves[Math.floor(Math.random()*moves.length)];
+    [tiles[emptyIdx], tiles[m]] = [tiles[m], tiles[emptyIdx]];
+    emptyIdx = m;
+  }
+  function validMoves(idx){
+    const r=Math.floor(idx/size), c=idx%size; const moves=[];
+    if(r>0) moves.push(idx-size); if(r<size-1) moves.push(idx+size);
+    if(c>0) moves.push(idx-1); if(c<size-1) moves.push(idx+1);
+    return moves;
+  }
+  const box = document.createElement('div'); box.className='center';
+  box.innerHTML = `<p style="font-weight:800;">Complete: ${animal.e} ${animal.n}</p><div class="puzzle-grid" id="pGrid"></div>`;
+  gameArea.appendChild(box);
+  const pGrid = document.getElementById('pGrid');
+  const labels = ['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣'];
+  function render(){
+    pGrid.innerHTML='';
+    tiles.forEach((t,i)=>{
+      const p=document.createElement('div');
+      if(t===0){ p.className='puzzle-piece empty'; }
+      else { p.className='puzzle-piece'; p.textContent = labels[t-1]; p.onclick=()=>tryMove(i); }
+      pGrid.appendChild(p);
+    });
+  }
+  function tryMove(i){
+    if(validMoves(emptyIdx).includes(i)){
+      [tiles[emptyIdx],tiles[i]] = [tiles[i],tiles[emptyIdx]]; emptyIdx=i; sfxClick(); render(); checkWin();
+    }
+  }
+  function checkWin(){
+    const solved = tiles.every((t,i)=> i===8 ? t===0 : t===i+1);
+    if(solved){
+      feedback('🎉 Puzzle solved! '+animal.n+'!', true); speak(animal.n);
+      addReward({points:60,stars:3,coins:8}); markDone('puzzle'); confettiBurst(20); sfxReward();
+    }
+  }
+  render();
+  const fb=document.createElement('div'); fb.className='feedback-msg'; gameArea.appendChild(fb);
+};
+
+// 19. CATCH THE ANIMAL ------------------------------------------------
+GAMES.catch = function(){
+  setSub('Catch the CORRECT animal before it falls! Avoid the wrong ones!');
+  const target = randomAnimal();
+  const box = document.createElement('div'); box.className='center';
+  box.innerHTML = `<p style="font-weight:800;">Catch the: <b>${target.n}</b> ${target.e}</p>
+    <div id="catchArea"></div>
+    <div style="margin-top:8px;">Score: <span id="catchScore">0</span> / 8</div>`;
+  gameArea.appendChild(box);
+  speak('Catch the '+target.n);
+  const area = document.getElementById('catchArea');
+  let score=0, misses=0, spawnInt, active=true;
+  activeCleanup = ()=>{ active=false; clearInterval(spawnInt); };
+  function spawn(){
+    if(!active) return;
+    const isTarget = Math.random()<0.4;
+    const a = isTarget? target : ANIMALS[Math.floor(Math.random()*ANIMALS.length)];
+    const item = document.createElement('div'); item.className='falling-item'; item.textContent=a.e;
+    item.style.left = (5+Math.random()*80)+'%';
+    area.appendChild(item);
+    let pos=-40; const speed = 1.5+Math.random()*1.2;
+    const fall = setInterval(()=>{
+      if(!active){ clearInterval(fall); item.remove(); return; }
+      pos+=speed; item.style.top=pos+'px';
+      if(pos>320){ clearInterval(fall); item.remove(); }
+    },30);
+    item.onclick = ()=>{
+      clearInterval(fall);
+      if(a.n===target.n){ score++; sfxCorrect(); item.style.transform='scale(1.6)'; item.style.opacity='0'; }
+      else { misses++; sfxWrong(); item.style.filter='grayscale(1)'; }
+      document.getElementById('catchScore').textContent = score;
+      setTimeout(()=>item.remove(), 150);
+      checkEnd();
+    };
+  }
+  function checkEnd(){
+    if(score>=8 && active){
+      active=false; clearInterval(spawnInt); area.innerHTML='<div class="center" style="padding-top:120px;font-size:1.3rem;font-weight:800;">🎉 You caught them all!</div>';
+      addReward({points:70,stars:3,coins:9}); markDone('catch'); confettiBurst(20); sfxReward();
+    }
+  }
+  spawnInt = setInterval(spawn, 900);
+};
+
+// 20. ANIMAL RACE ------------------------------------------------
+GAMES.race = function(){
+  setSub('Answer correctly to help your animal win the race!');
+  const runner = randomAnimal();
+  let idx=0, correct=0, pos=0; const totalQ=8;
+  const box = document.createElement('div'); gameArea.appendChild(box);
+  function render(){ box.innerHTML = `
+    <div class="race-track"><div class="race-runner" id="runnerEl" style="left:${4+pos*10.5}%;">${runner.e}</div><div class="race-finish">🏁</div></div>
+    <div id="raceQ"></div>`;
+  }
+  function round(){
+    if(idx>=totalQ || pos>=8){
+      render();
+      box.innerHTML += `<div class="center"><h3>🎉 Race finished! ${correct}/${totalQ} correct answers!</h3><button class="big-btn" onclick="closeGame()">Close</button></div>`;
+      addReward({points:correct*10, stars: pos>=8?3:2, coins:correct*2});
+      markDone('race'); confettiBurst(20); sfxReward();
+      return;
+    }
+    render();
+    const chosen = pickRandom(ANIMALS,4); const correctAnimal = chosen[0];
+    const opts = shuffle(chosen); const correctIdx = opts.findIndex(o=>o.n===correctAnimal.n);
+    const qBox = document.getElementById('raceQ');
+    qBox.innerHTML = `<p style="text-align:center;font-weight:800;">Find: <b>${correctAnimal.n}</b></p><div class="choice-grid"></div><div class="feedback-msg"></div>`;
+    speak(correctAnimal.n);
+    const grid = qBox.querySelector('.choice-grid');
+    opts.forEach((o,i)=>{
+      const b=document.createElement('button'); b.className='choice-btn'; b.innerHTML=`<span style="font-size:2.2rem;">${o.e}</span>`;
+      b.onclick = ()=>{
+        grid.querySelectorAll('.choice-btn').forEach(x=>x.style.pointerEvents='none');
+        const fb = qBox.querySelector('.feedback-msg');
+        if(i===correctIdx){ b.classList.add('correct'); correct++; pos++; sfxCorrect(); fb.className='feedback-msg good'; fb.textContent='🎉 Move forward!'; }
+        else { b.classList.add('wrong'); grid.children[correctIdx].classList.add('correct'); sfxWrong(); fb.className='feedback-msg bad'; fb.textContent='No progress this time!'; }
+        idx++; setTimeout(round, 900);
+      };
+      grid.appendChild(b);
+    });
+  }
+  round();
+};
+
+// ---------- CERTIFICATE ----------
+function renderCertificate(){
+  const nameInput = document.getElementById('studentNameInput');
+  if(state.name && !nameInput.value) nameInput.value = state.name;
+  const name = nameInput.value.trim() || state.name || 'Explorer';
+  const box = document.getElementById('certBox');
+  const pct = Math.round(state.done.length/ACTIVITIES.length*100);
+  box.innerHTML = `
+    <h2>🏆 Certificate of Achievement 🏆</h2>
+    <p style="font-weight:700;color:#8a6d00;">This certifies that</p>
+    <div class="cert-name">${escapeHtml(name)}</div>
+    <p style="font-size:1.2rem;font-weight:800;color:var(--dark);">is an official <span style="color:var(--pink);">Animal Explorer!</span> 🐾</p>
+    <div class="cert-stats">
+      <div class="cert-stat">⭐ ${state.stars} Stars</div>
+      <div class="cert-stat">🪙 ${state.coins} Coins</div>
+      <div class="cert-stat">🏆 ${state.points} Points</div>
+      <div class="cert-stat">📈 Level ${state.level}</div>
+      <div class="cert-stat">🎮 ${state.done.length}/${ACTIVITIES.length} Games (${pct}%)</div>
+    </div>
+    <p style="margin-top:16px;font-size:1.3rem;font-weight:900;color:#8a6d00;">${state.done.length===ACTIVITIES.length? '🎉 Excellent! You are an Animal Explorer! 🎉' : 'Keep playing to complete all games!'}</p>`;
+}
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+document.getElementById('studentNameInput').oninput = function(){ state.name=this.value; saveState(); };
+function downloadCertificate(){
+  const name = document.getElementById('studentNameInput').value.trim() || state.name || 'Explorer';
+  const pct = Math.round(state.done.length/ACTIVITIES.length*100);
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Diploma - ${escapeHtml(name)}</title>
+  <style>body{font-family:'Comic Sans MS',sans-serif;text-align:center;padding:60px;background:#fffdf3;}
+  .box{border:8px double #d4a300;border-radius:20px;padding:50px;max-width:700px;margin:0 auto;background:#fff9e0;}
+  h1{color:#8a6d00;} .name{font-size:2.2rem;font-weight:900;border-bottom:3px solid #d4a300;display:inline-block;padding:10px 20px;margin:20px 0;}
+  .stats{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:20px;}
+  .s{background:#fff;padding:10px 18px;border-radius:14px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.1);}</style></head>
+  <body><div class="box"><h1>🏆 Certificate of Achievement 🏆</h1><p>This certifies that</p>
+  <div class="name">${escapeHtml(name)}</div>
+  <p style="font-size:1.3rem;font-weight:800;">is an official Animal Explorer! 🐾</p>
+  <div class="stats"><div class="s">⭐ ${state.stars} Stars</div><div class="s">🪙 ${state.coins} Coins</div>
+  <div class="s">🏆 ${state.points} Points</div><div class="s">🎮 ${pct}% Complete</div></div>
+  <p style="margin-top:30px;font-size:1.4rem;font-weight:900;color:#8a6d00;">Excellent! You are an Animal Explorer!</p>
+  <p style="color:#999;font-size:.8rem;margin-top:20px;">Speak Language Center · Animal Explorer Zoo</p></div></body></html>`;
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download = 'Animal_Explorer_Diploma_'+name.replace(/\\s+/g,'_')+'.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 3000);
+  confettiBurst(30); sfxReward();
+}
+function resetProgress(){
+  if(!confirm('Start over? This will reset your points, stars and completed games.')) return;
+  state = {points:0,stars:0,coins:0,level:1,learned:[],done:[],name:state.name};
+  saveState(); updateHeader(); renderVocab(); renderActivities(); renderCertificate();
+  toast('🔄 Progress reset! Good luck!');
+}
+
+// ---------- INIT ----------
+function init(){
+  buildBackground();
+  renderVocab();
+  renderGrammar();
+  renderActivities();
+  updateHeader();
+  renderCertificate();
+  // ambient particles
+  setInterval(()=>{
+    const p = document.createElement('div');
+    p.className='particle';
+    const colors=['#ffd93d','#ff9a3c','#8bd66b'];
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.width = p.style.height = (4+Math.random()*6)+'px';
+    p.style.left = Math.random()*100+'vw';
+    p.style.bottom='0';
+    p.style.animationDuration = (6+Math.random()*4)+'s';
+    document.getElementById('bgLayer').appendChild(p);
+    setTimeout(()=>p.remove(), 11000);
+  }, 1500);
+}
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
